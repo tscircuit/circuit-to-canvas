@@ -1,7 +1,7 @@
 import type { PcbSilkscreenCircle } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
-import type { PcbColorMap, CanvasContext } from "../types"
 import { drawCircle } from "../shapes/circle"
+import type { CanvasContext, PcbColorMap } from "../types"
 
 export interface DrawPcbSilkscreenCircleParams {
   ctx: CanvasContext
@@ -27,6 +27,7 @@ export function drawPcbSilkscreenCircle(
     ctx,
     center: circle.center,
     radius: circle.radius,
+    ...(circle.is_filled ? { fill: color } : {}),
     stroke: color,
     strokeWidth: circle.stroke_width,
     realToCanvasMat,
