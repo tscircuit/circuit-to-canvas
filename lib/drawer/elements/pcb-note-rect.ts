@@ -10,17 +10,19 @@ export interface DrawPcbNoteRectParams {
   colorMap: PcbColorMap
 }
 
-export function drawPcbNoteRect(params: DrawPcbNoteRectParams): void {
-  const { ctx, rect, realToCanvasMat, colorMap } = params
+const DEFAULT_STROKE_WIDTH = 0.1
 
-  // Use the color from the rect if provided, otherwise use a default color
-  // Notes are typically shown in a distinct color
-  const defaultColor = "rgb(89, 148, 220)" // White color for notes
+export function drawPcbNoteRect(params: DrawPcbNoteRectParams): void {
+  const { ctx, rect, realToCanvasMat } = params
+
+  const defaultColor = "rgb(89, 148, 220)"
   const color = rect.color ?? defaultColor
 
   const isFilled = rect.is_filled ?? false
   const hasStroke = rect.has_stroke ?? true
   const isStrokeDashed = rect.is_stroke_dashed ?? false
+  const ccwRotationDegrees =
+    (rect as { ccw_rotation?: number }).ccw_rotation ?? 0
 
   drawRect({
     ctx,
@@ -29,8 +31,11 @@ export function drawPcbNoteRect(params: DrawPcbNoteRectParams): void {
     height: rect.height,
     fill: isFilled ? color : undefined,
     stroke: hasStroke ? color : undefined,
-    strokeWidth: hasStroke ? rect.stroke_width : undefined,
+    strokeWidth: hasStroke
+      ? (rect.stroke_width ?? DEFAULT_STROKE_WIDTH)
+      : undefined,
     borderRadius: rect.corner_radius,
+    ccwRotationDegrees,
     realToCanvasMat,
     isStrokeDashed,
   })

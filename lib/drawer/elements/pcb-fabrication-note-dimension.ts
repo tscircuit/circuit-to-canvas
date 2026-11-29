@@ -28,7 +28,7 @@ export function drawPcbFabricationNoteDimension(
     text: pcbFabricationNoteDimension.text,
     textRotation: pcbFabricationNoteDimension.text_ccw_rotation,
     offset:
-      pcbFabricationNoteDimension.offset_distance &&
+      pcbFabricationNoteDimension.offset_distance !== undefined &&
       pcbFabricationNoteDimension.offset_direction
         ? {
             distance: pcbFabricationNoteDimension.offset_distance,
