@@ -1,5 +1,6 @@
 import type { PcbCutout } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
+import { applyToPoint } from "transformation-matrix"
 import type { PcbColorMap, CanvasContext } from "../types"
 import { drawRect } from "../shapes/rect"
 import { drawCircle } from "../shapes/circle"
@@ -50,5 +51,36 @@ export function drawPcbCutout(params: DrawPcbCutoutParams): void {
       })
     }
     return
+  }
+
+  if (cutout.shape === "path") {
+    if (!cutout.route || cutout.route.length < 2 || !(cutout.slot_width > 0)) {
+      return
+    }
+    const firstRoutePoint = cutout.route[0]
+    if (!firstRoutePoint) return
+    const scaledSlotWidth = cutout.slot_width * Math.abs(realToCanvasMat.a)
+    const [startX, startY] = applyToPoint(realToCanvasMat, [
+      firstRoutePoint.x,
+      firstRoutePoint.y,
+    ])
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(startX, startY)
+    for (let i = 1; i < cutout.route.length; i++) {
+      const routePoint = cutout.route[i]
+      if (!routePoint) continue
+      const [px, py] = applyToPoint(realToCanvasMat, [
+        routePoint.x,
+        routePoint.y,
+      ])
+      ctx.lineTo(px, py)
+    }
+    ctx.strokeStyle = colorMap.drill
+    ctx.lineWidth = scaledSlotWidth
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.stroke()
+    ctx.restore()
   }
 }
