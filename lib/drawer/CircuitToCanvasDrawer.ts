@@ -33,6 +33,7 @@ import type {
   PcbSilkscreenRect,
   PcbSilkscreenText,
   PcbSmtPad,
+  PcbStiffener,
   PcbTrace,
   PcbVia,
 } from "circuit-json"
@@ -70,6 +71,7 @@ import { drawPcbSilkscreenText } from "./elements/pcb-silkscreen-text"
 import { drawPcbSmtPad } from "./elements/pcb-smtpad"
 import { drawPcbSolderPaste } from "./elements/pcb-solder-paste"
 import { drawPcbSoldermask } from "./elements/pcb-soldermask"
+import { drawPcbStiffener } from "./elements/pcb-stiffener"
 import { drawPcbTracesClippedToCopperPours } from "./elements/pcb-trace/draw-pcb-traces-clipped-to-copper-pours"
 import { getViasFromTraces } from "./elements/pcb-trace/get-vias-from-traces"
 import { drawPcbVia } from "./elements/pcb-via"
@@ -111,6 +113,10 @@ export interface DrawElementsOptions {
   minBoardOutlineStrokePx?: number
   /** Whether to render pcb_note elements. Defaults to true. */
   showPcbNotes?: boolean
+  /** Whether to render pcb_stiffener overlays. Defaults to false. */
+  showStiffeners?: boolean
+  /** Stiffener fill opacity from 0 to 1. Defaults to 0.35. */
+  stiffenerOpacity?: number
   /** Whether to render pcb_debug_object overlays. Defaults to false. */
   showDebugObjects?: boolean
   /**
@@ -198,6 +204,14 @@ export class CircuitToCanvasDrawer {
           ...this.colorMap.soldermaskOverHole,
           ...config.colorOverrides.soldermaskOverHole,
         },
+        ...(config.colorOverrides.stiffener || this.colorMap.stiffener
+          ? {
+              stiffener: {
+                ...this.colorMap.stiffener,
+                ...config.colorOverrides.stiffener,
+              },
+            }
+          : {}),
       }
     }
   }
@@ -786,6 +800,26 @@ export class CircuitToCanvasDrawer {
           realToCanvasMat: this.realToCanvasMat,
           colorMap: this.colorMap,
         })
+      }
+    }
+
+    if (options.showStiffeners) {
+      const drawableStiffeners = elements.filter(
+        (element): element is PcbStiffener =>
+          element.type === "pcb_stiffener" &&
+          shouldDrawElement(element, options),
+      )
+      for (const face of ["bottom", "top"] as const) {
+        for (const stiffener of drawableStiffeners) {
+          if (stiffener.layer !== face) continue
+          drawPcbStiffener({
+            ctx: this.ctx,
+            stiffener,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+            opacity: options.stiffenerOpacity,
+          })
+        }
       }
     }
 

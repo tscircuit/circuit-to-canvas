@@ -25,6 +25,11 @@ export function shouldDrawElement(
     )
   }
 
+  // Filter stiffeners by their attachment face (top/bottom) when layers are restricted.
+  if (element.type === "pcb_stiffener") {
+    return options.layers.some((layer) => layer.startsWith(`${element.layer}_`))
+  }
+
   const elementLayers = getElementRenderLayers(element)
 
   // If element has no layer info (board, holes, etc.), always draw
