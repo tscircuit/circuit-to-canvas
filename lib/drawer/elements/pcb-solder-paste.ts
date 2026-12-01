@@ -28,6 +28,7 @@ export function drawPcbSolderPaste(params: DrawPcbSolderPasteParams): void {
       height: solderPaste.height,
       fill: SOLDER_PASTE_COLOR,
       realToCanvasMat,
+      borderRadius: solderPaste.corner_radius,
     })
     return
   }
@@ -41,6 +42,7 @@ export function drawPcbSolderPaste(params: DrawPcbSolderPasteParams): void {
       fill: SOLDER_PASTE_COLOR,
       realToCanvasMat,
       ccwRotationDegrees: solderPaste.ccw_rotation,
+      borderRadius: solderPaste.corner_radius,
     })
     return
   }
