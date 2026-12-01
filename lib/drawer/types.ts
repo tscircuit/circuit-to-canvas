@@ -1,5 +1,5 @@
 import type { AnyCircuitJsonId } from "@tscircuit/circuit-json-util"
-import type { LayerRef, PcbBoard } from "circuit-json"
+import type { LayerRef, PcbBoard, PcbStiffener } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
 
 /**
@@ -120,6 +120,7 @@ export interface PcbColorMap {
     bottom: string
   }
   fabricationNote: string
+  stiffener?: Partial<Record<PcbStiffener["material"], string>>
 }
 
 export const DEFAULT_PCB_COLOR_MAP: PcbColorMap = {
