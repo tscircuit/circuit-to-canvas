@@ -301,6 +301,8 @@ export class CircuitToCanvasDrawer {
           element.type === "pcb_solder_paste" && element.layer === "bottom",
       )
     const renderTopLayerOverlay = renderTopSoldermask || renderTopSolderPaste
+    const renderBottomLayerOverlay =
+      renderBottomSoldermask || renderBottomSolderPaste
     // An unfiltered copper view includes every via, including buried vias.
     // Keep the default top color separate from physical layer visibility.
     const viaLayer = options.layers?.length ? layer : undefined
@@ -478,81 +480,12 @@ export class CircuitToCanvasDrawer {
     }
 
     // Step 6: Draw silkscreen (on soldermask, under top copper layers)
-    for (const element of elements) {
-      if (!shouldDrawElement(element, options)) continue
-
-      if (element.type === "pcb_silkscreen_text") {
-        drawPcbSilkscreenText({
-          ctx: this.ctx,
-          text: element as PcbSilkscreenText,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_rect") {
-        drawPcbSilkscreenRect({
-          ctx: this.ctx,
-          rect: element as PcbSilkscreenRect,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_circle") {
-        drawPcbSilkscreenCircle({
-          ctx: this.ctx,
-          circle: element as PcbSilkscreenCircle,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_line") {
-        drawPcbSilkscreenLine({
-          ctx: this.ctx,
-          line: element as PcbSilkscreenLine,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_path") {
-        drawPcbSilkscreenPath({
-          ctx: this.ctx,
-          path: element as PcbSilkscreenPath,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_pill") {
-        drawPcbSilkscreenPill({
-          ctx: this.ctx,
-          pill: element as PcbSilkscreenPill,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_oval") {
-        drawPcbSilkscreenOval({
-          ctx: this.ctx,
-          oval: element as PcbSilkscreenOval,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-
-      if (element.type === "pcb_silkscreen_graphic") {
-        drawPcbSilkscreenGraphic({
-          ctx: this.ctx,
-          graphic: element as PcbSilkscreenGraphic,
-          realToCanvasMat: this.realToCanvasMat,
-          colorMap: this.colorMap,
-        })
-      }
-    }
+    // Defer bottom silkscreen until after bottom soldermask/paste when rendered.
+    this.drawSilkscreenElements(
+      elements,
+      options,
+      renderBottomLayerOverlay ? "non-bottom" : undefined,
+    )
 
     // Step 7: Draw traces clipped to the copper-pour geometry on each layer.
     if (!renderTopLayerOverlay) {
@@ -649,6 +582,10 @@ export class CircuitToCanvasDrawer {
           realToCanvasMat: this.realToCanvasMat,
         })
       }
+    }
+
+    if (renderBottomLayerOverlay) {
+      this.drawSilkscreenElements(elements, options, "bottom")
     }
 
     // Step 10: Draw cutouts (these punch through everything)
@@ -811,6 +748,93 @@ export class CircuitToCanvasDrawer {
           labelStackIndex,
         })
         if (rectKey) rectLabelCounts.set(rectKey, labelStackIndex + 1)
+      }
+    }
+  }
+
+  private drawSilkscreenElements(
+    elements: AnyCircuitElement[],
+    options: DrawElementsOptions,
+    layerFilter?: "non-bottom" | "bottom",
+  ): void {
+    for (const element of elements) {
+      if (!shouldDrawElement(element, options)) continue
+
+      if (
+        layerFilter &&
+        "layer" in element &&
+        (layerFilter === "bottom"
+          ? element.layer !== "bottom"
+          : element.layer === "bottom")
+      ) {
+        continue
+      }
+
+      switch (element.type) {
+        case "pcb_silkscreen_text":
+          drawPcbSilkscreenText({
+            ctx: this.ctx,
+            text: element as PcbSilkscreenText,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_rect":
+          drawPcbSilkscreenRect({
+            ctx: this.ctx,
+            rect: element as PcbSilkscreenRect,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_circle":
+          drawPcbSilkscreenCircle({
+            ctx: this.ctx,
+            circle: element as PcbSilkscreenCircle,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_line":
+          drawPcbSilkscreenLine({
+            ctx: this.ctx,
+            line: element as PcbSilkscreenLine,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_path":
+          drawPcbSilkscreenPath({
+            ctx: this.ctx,
+            path: element as PcbSilkscreenPath,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_pill":
+          drawPcbSilkscreenPill({
+            ctx: this.ctx,
+            pill: element as PcbSilkscreenPill,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_oval":
+          drawPcbSilkscreenOval({
+            ctx: this.ctx,
+            oval: element as PcbSilkscreenOval,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
+        case "pcb_silkscreen_graphic":
+          drawPcbSilkscreenGraphic({
+            ctx: this.ctx,
+            graphic: element as PcbSilkscreenGraphic,
+            realToCanvasMat: this.realToCanvasMat,
+            colorMap: this.colorMap,
+          })
+          break
       }
     }
   }
