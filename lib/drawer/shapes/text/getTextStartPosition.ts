@@ -157,6 +157,17 @@ function getStartOffset(
     return getApproximateTextStartPosition(alignment, layout)
   }
 
+  return getAnchorOffsetForBounds(alignment, bounds)
+}
+
+/**
+ * Offset that moves the anchor point of `bounds` (its top left corner for
+ * "top_left", its center for "center", ...) onto the origin.
+ */
+export function getAnchorOffsetForBounds(
+  alignment: NinePointAnchor,
+  bounds: TextBounds,
+): { x: number; y: number } {
   return {
     x: -getHorizontalAnchorPosition(alignment, bounds),
     y: -getVerticalAnchorPosition(alignment, bounds),

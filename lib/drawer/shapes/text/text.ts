@@ -9,7 +9,10 @@ import {
   getAlphabetLayout,
   type AlphabetLayout,
 } from "./getAlphabetLayout"
-import { getTextGeometry } from "./getTextStartPosition"
+import {
+  getAnchorOffsetForBounds,
+  getTextGeometry,
+} from "./getTextStartPosition"
 
 const getGlyphLines = (char: string) => glyphLineAlphabet[char]
 
@@ -86,11 +89,12 @@ export function strokeAlphabetText(params: StrokeAlphabetTextParams): void {
   )
 }
 
-const DEFAULT_KNOCKOUT_PADDING = {
-  left: 0.2,
-  right: 0.2,
-  top: 0.2,
-  bottom: 0.2,
+// Default knockout padding as a ratio of the font size, same as circuit-to-svg
+const DEFAULT_KNOCKOUT_PADDING_RATIO = {
+  left: 0.5,
+  right: 0.5,
+  top: 0.3,
+  bottom: 0.3,
 }
 
 export interface DrawTextParams {
@@ -151,7 +155,13 @@ export function drawText(params: DrawTextParams): void {
 
   // Handle Knockout Background
   if (knockout) {
-    const padding = { ...DEFAULT_KNOCKOUT_PADDING, ...knockoutPadding }
+    const padding = {
+      left: fontSize * DEFAULT_KNOCKOUT_PADDING_RATIO.left,
+      right: fontSize * DEFAULT_KNOCKOUT_PADDING_RATIO.right,
+      top: fontSize * DEFAULT_KNOCKOUT_PADDING_RATIO.top,
+      bottom: fontSize * DEFAULT_KNOCKOUT_PADDING_RATIO.bottom,
+      ...knockoutPadding,
+    }
     const paddingLeft = padding.left * scale
     const paddingRight = padding.right * scale
     const paddingTop = padding.top * scale
@@ -166,6 +176,15 @@ export function drawText(params: DrawTextParams): void {
     const rectY = bounds.minY - paddingTop
     const rectWidth = bounds.maxX - bounds.minX + paddingLeft + paddingRight
     const rectHeight = bounds.maxY - bounds.minY + paddingTop + paddingBottom
+
+    // The anchor is a point of the padded knockout box, not of the glyphs
+    const knockoutAnchorOffset = getAnchorOffsetForBounds(anchorAlignment, {
+      minX: rectX,
+      minY: rectY,
+      maxX: rectX + rectWidth,
+      maxY: rectY + rectHeight,
+    })
+    ctx.translate(knockoutAnchorOffset.x, knockoutAnchorOffset.y)
 
     ctx.fillStyle = color
     ctx.beginPath()
