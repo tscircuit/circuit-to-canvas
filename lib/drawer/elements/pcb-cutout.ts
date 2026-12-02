@@ -1,5 +1,6 @@
 import type { PcbCutout } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
+import { applyToPoint } from "transformation-matrix"
 import type { PcbColorMap, CanvasContext } from "../types"
 import { drawRect } from "../shapes/rect"
 import { drawCircle } from "../shapes/circle"
@@ -37,6 +38,33 @@ export function drawPcbCutout(params: DrawPcbCutoutParams): void {
       fill: colorMap.drill,
       realToCanvasMat,
     })
+    return
+  }
+
+  // Path cutouts are routed slots: a stroked polyline whose width is slot_width.
+  if (cutout.shape === "path") {
+    const route = (cutout.route ?? []).map((point) => {
+      const [x, y] = applyToPoint(realToCanvasMat, [point.x, point.y])
+      return { x, y }
+    })
+    const firstPoint = route[0]
+    if (!firstPoint || route.length < 2) return
+
+    ctx.save()
+    ctx.beginPath()
+    ctx.moveTo(firstPoint.x, firstPoint.y)
+    for (const point of route.slice(1)) {
+      ctx.lineTo(point.x, point.y)
+    }
+    ctx.strokeStyle = colorMap.drill
+    ctx.lineWidth = Math.max(
+      1,
+      (cutout.slot_width ?? 0) * Math.abs(realToCanvasMat.a),
+    )
+    ctx.lineCap = "round"
+    ctx.lineJoin = "round"
+    ctx.stroke()
+    ctx.restore()
     return
   }
 
