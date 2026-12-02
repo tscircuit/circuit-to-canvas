@@ -23,12 +23,13 @@ export function drawPcbNoteDimension(params: DrawPcbNoteDimensionParams): void {
     to: pcbNoteDimension.to,
     realToCanvasMat,
     color,
-    fontSize: pcbNoteDimension.font_size,
-    arrowSize: pcbNoteDimension.arrow_size,
+    fontSize: pcbNoteDimension.font_size ?? 1,
+    arrowSize: pcbNoteDimension.arrow_size ?? 1,
     text: pcbNoteDimension.text,
     textRotation: pcbNoteDimension.text_ccw_rotation,
     offset:
-      pcbNoteDimension.offset_distance && pcbNoteDimension.offset_direction
+      pcbNoteDimension.offset_distance !== undefined &&
+      pcbNoteDimension.offset_direction
         ? {
             distance: pcbNoteDimension.offset_distance,
             direction: pcbNoteDimension.offset_direction,
