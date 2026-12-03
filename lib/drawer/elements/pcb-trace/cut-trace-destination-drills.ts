@@ -70,47 +70,52 @@ export function cutTraceDestinationsAtDrills(params: {
 
   for (const segment of segments) {
     const segmentLayer = segment[0]?.layer
-    const destination = segment[segment.length - 1]
-    if (!segmentLayer || !destination) continue
+    if (!segmentLayer) continue
     if (layer && segmentLayer !== layer) continue
 
-    for (const via of vias) {
-      if (
-        via.layers &&
-        Array.isArray(via.layers) &&
-        !via.layers.includes(segmentLayer)
-      ) {
-        continue
-      }
-      if (!isSamePoint(destination.x, destination.y, via.x, via.y)) continue
+    for (const point of segment) {
+      for (const via of vias) {
+        if (
+          via.layers &&
+          Array.isArray(via.layers) &&
+          !via.layers.includes(segmentLayer)
+        ) {
+          continue
+        }
+        if (!isSamePoint(point.x, point.y, via.x, via.y)) continue
 
-      const radius = via.hole_diameter / 2
-      if (radius <= 0) continue
+        const radius = via.hole_diameter / 2
+        if (radius <= 0) continue
 
-      const cutout: TraceDrillCutoutCircle = {
-        shape: "circle",
-        x: via.x,
-        y: via.y,
-        radius,
-      }
-      cutouts.set(getCutoutKey(cutout), cutout)
-    }
-
-    for (const platedHole of platedHoles) {
-      if (
-        platedHole.layers &&
-        Array.isArray(platedHole.layers) &&
-        !platedHole.layers.includes(segmentLayer)
-      ) {
-        continue
+        const cutout: TraceDrillCutoutCircle = {
+          shape: "circle",
+          x: via.x,
+          y: via.y,
+          radius,
+        }
+        cutouts.set(getCutoutKey(cutout), cutout)
       }
 
-      const cutout = getPlatedHoleDrillCutout(platedHole)
-      if (!cutout) continue
-      if (!isSamePoint(destination.x, destination.y, cutout.x, cutout.y))
-        continue
+      for (const platedHole of platedHoles) {
+        if (
+          platedHole.layers &&
+          Array.isArray(platedHole.layers) &&
+          !platedHole.layers.includes(segmentLayer)
+        ) {
+          continue
+        }
 
-      cutouts.set(getCutoutKey(cutout), cutout)
+        const cutout = getPlatedHoleDrillCutout(platedHole)
+        if (!cutout) continue
+        if (
+          !isSamePoint(point.x, point.y, cutout.x, cutout.y) &&
+          !isSamePoint(point.x, point.y, platedHole.x, platedHole.y)
+        ) {
+          continue
+        }
+
+        cutouts.set(getCutoutKey(cutout), cutout)
+      }
     }
   }
 
