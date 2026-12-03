@@ -17,6 +17,7 @@ import { processHoleSoldermask } from "./hole"
 import { processPlatedHoleSoldermask } from "./plated-hole"
 import { processSmtPadSoldermask } from "./smt-pad"
 import { processTraceSoldermask } from "./trace"
+import { processSoldermaskOpeningSoldermask } from "./soldermask-opening"
 import { isViaTented, processViaSoldermask } from "./via"
 
 export interface DrawPcbSoldermaskParams {
@@ -258,6 +259,13 @@ function processElementSoldermask(params: {
       layer,
       soldermaskOverCopperColor,
       soldermaskOverHoleColor,
+    })
+  } else if (element.type === "pcb_soldermask_opening") {
+    processSoldermaskOpeningSoldermask({
+      ctx,
+      opening: element,
+      realToCanvasMat,
+      layer,
     })
   } else if (element.type === "pcb_cutout") {
     processCutoutSoldermask({
