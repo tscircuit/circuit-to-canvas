@@ -177,6 +177,7 @@ function appendPadPath(
       y: pad.y,
       width: pad.width,
       height: pad.height,
+      radius: pad.radius,
       rotation: pad.shape === "rotated_pill" ? (pad.ccw_rotation ?? 0) : 0,
       realToCanvasMat,
     })
@@ -355,11 +356,12 @@ function appendPillPath(
     y: number
     width: number
     height: number
+    radius?: number
     rotation?: number
     realToCanvasMat: Matrix
   },
 ): void {
-  const { x, y, width, height, rotation = 0, realToCanvasMat } = params
+  const { x, y, width, height, radius, rotation = 0, realToCanvasMat } = params
   const [cx, cy] = applyToPoint(realToCanvasMat, [x, y])
   const scaledWidth = width * Math.abs(realToCanvasMat.a)
   const scaledHeight = height * Math.abs(realToCanvasMat.a)
@@ -370,6 +372,8 @@ function appendPillPath(
     cy,
     width: scaledWidth,
     height: scaledHeight,
+    radius:
+      radius === undefined ? undefined : radius * Math.abs(realToCanvasMat.a),
     ccwRotationDegrees: rotation,
   })
 }

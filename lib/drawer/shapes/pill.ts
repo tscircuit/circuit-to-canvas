@@ -7,6 +7,11 @@ export interface DrawPillParams {
   center: { x: number; y: number }
   width: number
   height: number
+  /**
+   * Corner radius in real units. Defaults to half of the shorter side (a
+   * stadium). A smaller radius gives a rounded rectangle, like circuit-to-svg.
+   */
+  radius?: number
   fill?: string
   realToCanvasMat: Matrix
   rotation?: number
@@ -20,6 +25,7 @@ export function drawPill(params: DrawPillParams): void {
     center,
     width,
     height,
+    radius,
     fill,
     realToCanvasMat,
     rotation = 0,
@@ -43,7 +49,38 @@ export function drawPill(params: DrawPillParams): void {
 
   ctx.beginPath()
 
-  if (scaledWidth > scaledHeight) {
+  const stadiumRadius = Math.min(scaledWidth, scaledHeight) / 2
+  const scaledRadius =
+    radius === undefined
+      ? stadiumRadius
+      : Math.max(0, radius * Math.abs(realToCanvasMat.a))
+
+  if (scaledRadius < stadiumRadius - 1e-6) {
+    // The radius does not reach the full cap, so the ends keep a flat part
+    const x = -scaledWidth / 2
+    const y = -scaledHeight / 2
+    const r = scaledRadius
+
+    if (r > 0) {
+      ctx.moveTo(x + r, y)
+      ctx.lineTo(x + scaledWidth - r, y)
+      ctx.arcTo(x + scaledWidth, y, x + scaledWidth, y + r, r)
+      ctx.lineTo(x + scaledWidth, y + scaledHeight - r)
+      ctx.arcTo(
+        x + scaledWidth,
+        y + scaledHeight,
+        x + scaledWidth - r,
+        y + scaledHeight,
+        r,
+      )
+      ctx.lineTo(x + r, y + scaledHeight)
+      ctx.arcTo(x, y + scaledHeight, x, y + scaledHeight - r, r)
+      ctx.lineTo(x, y + r)
+      ctx.arcTo(x, y, x + r, y, r)
+    } else {
+      ctx.rect(x, y, scaledWidth, scaledHeight)
+    }
+  } else if (scaledWidth > scaledHeight) {
     // Horizontal pill
     const radius = scaledHeight / 2
     const straightLength = scaledWidth - scaledHeight

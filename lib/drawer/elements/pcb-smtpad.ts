@@ -103,6 +103,7 @@ export function drawPcbSmtPad(params: DrawPcbSmtPadParams): void {
       center: { x: pad.x, y: pad.y },
       width: pad.width,
       height: pad.height,
+      radius: pad.radius,
       fill: color,
       realToCanvasMat,
     })
@@ -115,6 +116,7 @@ export function drawPcbSmtPad(params: DrawPcbSmtPadParams): void {
       center: { x: pad.x, y: pad.y },
       width: pad.width,
       height: pad.height,
+      radius: pad.radius,
       fill: color,
       realToCanvasMat,
       rotation: pad.ccw_rotation ?? 0,

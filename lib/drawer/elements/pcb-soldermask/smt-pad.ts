@@ -157,6 +157,8 @@ function drawPadShapePath(params: {
       (pad.width + avgMargin * 2) * Math.abs(realToCanvasMat.a)
     const scaledHeight =
       (pad.height + avgMargin * 2) * Math.abs(realToCanvasMat.a)
+    // The opening keeps the pad's corner shape, grown or shrunk by the margin
+    const scaledRadius = (pad.radius + avgMargin) * Math.abs(realToCanvasMat.a)
 
     if (scaledWidth <= 0 || scaledHeight <= 0) return
     ctx.save()
@@ -172,6 +174,7 @@ function drawPadShapePath(params: {
       cy: 0,
       width: scaledWidth,
       height: scaledHeight,
+      radius: scaledRadius,
     })
     ctx.restore()
   } else if (pad.shape === "polygon" && pad.points && pad.points.length >= 3) {

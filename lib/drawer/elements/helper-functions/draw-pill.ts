@@ -1,9 +1,11 @@
 import { applyToPoint, compose, rotate, translate } from "transformation-matrix"
 import type { CanvasContext } from "../../types"
+import { drawRoundedRectPath } from "./draw-rounded-rect"
 
 /**
  * Draws a pill/stadium shape path centered at (cx, cy).
- * A pill is a rectangle with fully rounded ends (semicircular caps).
+ * A pill is a rectangle with fully rounded ends (semicircular caps) unless a
+ * smaller corner radius is given, which leaves a flat part on the ends.
  * The path is not filled or stroked - call ctx.fill() or ctx.stroke() after.
  */
 export function drawPillPath(params: {
@@ -12,6 +14,8 @@ export function drawPillPath(params: {
   cy: number
   width: number
   height: number
+  /** Corner radius in the same units as width/height. Defaults to a stadium. */
+  radius?: number
   ccwRotationDegrees?: number
 }): void {
   const {
@@ -20,8 +24,22 @@ export function drawPillPath(params: {
     cy: centerY,
     width,
     height,
+    radius,
     ccwRotationDegrees = 0,
   } = params
+
+  if (radius !== undefined && radius < Math.min(width, height) / 2 - 1e-6) {
+    drawRoundedRectPath({
+      ctx,
+      cx: centerX,
+      cy: centerY,
+      width,
+      height,
+      radius: Math.max(0, radius),
+      ccwRotationDegrees,
+    })
+    return
+  }
 
   const ccwRotationRadians = (ccwRotationDegrees * Math.PI) / 180
   const realToPxTransform = compose(
