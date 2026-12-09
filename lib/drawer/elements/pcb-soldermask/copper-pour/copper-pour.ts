@@ -2,6 +2,7 @@ import type { AnyCircuitElement, PcbCopperPour } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
 import { applyToPoint } from "transformation-matrix"
 import type { CanvasContext } from "../../../types"
+import { cutPathFromSoldermask } from "../cut-path-from-soldermask"
 import { cutCoveredPourOpenings } from "./cut-covered-pour-openings"
 import { drawRing } from "./draw-ring"
 
@@ -22,7 +23,7 @@ export function processCopperPourSoldermask(params: {
     elements,
   } = params
   if (pour.layer !== layer) return
-  if (pour.covered_with_solder_mask !== true) return
+  const isCoveredWithSoldermask = pour.covered_with_solder_mask !== false
 
   ctx.save()
   ctx.fillStyle = soldermaskOverCopperColor
@@ -41,14 +42,19 @@ export function processCopperPourSoldermask(params: {
     }
     ctx.beginPath()
     ctx.rect(-scaledWidth / 2, -scaledHeight / 2, scaledWidth, scaledHeight)
-    ctx.fill()
-    ctx.restore()
-    cutCoveredPourOpenings({
-      ctx,
-      elements,
-      layer,
-      realToCanvasMat,
-    })
+    if (isCoveredWithSoldermask) {
+      ctx.fill()
+      ctx.restore()
+      cutCoveredPourOpenings({
+        ctx,
+        elements,
+        layer,
+        realToCanvasMat,
+      })
+    } else {
+      ctx.restore()
+      cutPathFromSoldermask(ctx)
+    }
     return
   }
 
@@ -69,13 +75,17 @@ export function processCopperPourSoldermask(params: {
           ctx.lineTo(x, y)
         }
         ctx.closePath()
-        ctx.fill()
-        cutCoveredPourOpenings({
-          ctx,
-          elements,
-          layer,
-          realToCanvasMat,
-        })
+        if (isCoveredWithSoldermask) {
+          ctx.fill()
+          cutCoveredPourOpenings({
+            ctx,
+            elements,
+            layer,
+            realToCanvasMat,
+          })
+        } else {
+          cutPathFromSoldermask(ctx)
+        }
       }
     }
     ctx.restore()
@@ -90,13 +100,17 @@ export function processCopperPourSoldermask(params: {
         drawRing(ctx, innerRing, realToCanvasMat)
       }
     }
-    ctx.fill("evenodd")
-    cutCoveredPourOpenings({
-      ctx,
-      elements,
-      layer,
-      realToCanvasMat,
-    })
+    if (isCoveredWithSoldermask) {
+      ctx.fill("evenodd")
+      cutCoveredPourOpenings({
+        ctx,
+        elements,
+        layer,
+        realToCanvasMat,
+      })
+    } else {
+      cutPathFromSoldermask(ctx, "evenodd")
+    }
     ctx.restore()
     return
   }

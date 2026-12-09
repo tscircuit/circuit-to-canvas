@@ -103,7 +103,7 @@ export function drawPcbSoldermask(params: DrawPcbSoldermaskParams): void {
     })
   }
 
-  // Step 2: Draw soldermask over traces and pours first so pads can open over them.
+  // Step 2: Draw soldermask over traces and covered pours first so openings can clear them.
   for (const element of elements) {
     if (element.type === "pcb_trace") {
       processTraceSoldermask({
@@ -115,7 +115,28 @@ export function drawPcbSoldermask(params: DrawPcbSoldermaskParams): void {
         vias,
         platedHoles,
       })
-    } else if (element.type === "pcb_copper_pour") {
+    } else if (
+      element.type === "pcb_copper_pour" &&
+      element.covered_with_solder_mask !== false
+    ) {
+      processCopperPourSoldermask({
+        ctx: soldermaskCtx,
+        pour: element,
+        realToCanvasMat,
+        soldermaskOverCopperColor,
+        layer,
+        elements,
+      })
+    }
+  }
+
+  // Cut openings for uncovered copper pours after traces and covered pours so
+  // traces crossing an exposed pour do not paint soldermask over the opening.
+  for (const element of elements) {
+    if (
+      element.type === "pcb_copper_pour" &&
+      element.covered_with_solder_mask === false
+    ) {
       processCopperPourSoldermask({
         ctx: soldermaskCtx,
         pour: element,

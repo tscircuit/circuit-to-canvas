@@ -1,8 +1,15 @@
 import type { CanvasContext } from "../../types"
 
-export function cutPathFromSoldermask(ctx: CanvasContext): void {
+export function cutPathFromSoldermask(
+  ctx: CanvasContext,
+  fillRule?: "nonzero" | "evenodd",
+): void {
   ctx.save()
   ctx.globalCompositeOperation = "destination-out"
-  ctx.fill()
+  if (fillRule) {
+    ctx.fill(fillRule)
+  } else {
+    ctx.fill()
+  }
   ctx.restore()
 }
