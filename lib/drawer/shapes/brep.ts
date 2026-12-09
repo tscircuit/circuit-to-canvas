@@ -42,7 +42,9 @@ function computeArcFromBulge({
   const midY = (startY + endY) / 2
   const perpX = -chordY / chordLength
   const perpY = chordX / chordLength
-  const sign = bulge > 0 ? -1 : 1
+  // Positive bulge is a counterclockwise arc, so the center sits to the left
+  // of the chord direction (same convention as circuit-to-svg and gerber).
+  const sign = bulge > 0 ? 1 : -1
 
   return {
     centerX: midX + sign * perpX * distToCenter,
@@ -117,7 +119,7 @@ function addArcFromBulgeToPath({
     realToCanvasMat.a * realToCanvasMat.d -
     realToCanvasMat.b * realToCanvasMat.c
   const isFlipped = determinant < 0
-  const counterclockwise = bulge > 0 ? !isFlipped : isFlipped
+  const counterclockwise = bulge > 0 ? isFlipped : !isFlipped
 
   ctx.arc(
     canvasCenterX,
