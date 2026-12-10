@@ -43,7 +43,7 @@ export function drawPcbSilkscreenText(
     realToCanvasMat,
     anchorAlignment: alignment,
     rotation: text.ccw_rotation ?? 0,
-    mirrorX: text.layer === "bottom",
+    mirrorX: text.is_mirrored ?? text.layer === "bottom",
     knockout: text.is_knockout,
     knockoutPadding: text.is_knockout ? text.knockout_padding : undefined,
   })

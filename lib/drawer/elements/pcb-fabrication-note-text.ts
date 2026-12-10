@@ -1,7 +1,7 @@
 import type { PcbFabricationNoteText } from "circuit-json"
 import type { Matrix } from "transformation-matrix"
-import type { PcbColorMap, CanvasContext } from "../types"
 import { drawText } from "../shapes/text"
+import type { CanvasContext, PcbColorMap } from "../types"
 
 export interface DrawPcbFabricationNoteTextParams {
   ctx: CanvasContext
@@ -10,23 +10,15 @@ export interface DrawPcbFabricationNoteTextParams {
   colorMap: PcbColorMap
 }
 
-function layerToColor(layer: string, colorMap: PcbColorMap): string {
-  // For fabrication notes, we use a default color
-  // Could be extended to support per-layer colors in the future
-  return colorMap.fabricationNote
-}
-
 export function drawPcbFabricationNoteText(
   params: DrawPcbFabricationNoteTextParams,
 ): void {
   const { ctx, text, realToCanvasMat, colorMap } = params
+  if (!text.text) return
 
-  const defaultColor = layerToColor(text.layer, colorMap)
-  const color = text.color ?? defaultColor
-  const fontSize = text.font_size
+  const color = text.color ?? colorMap.fabricationNote
+  const fontSize = text.font_size ?? 1
 
-  // Use @tscircuit/alphabet to draw text
-  // Pass real-world coordinates and let drawText apply the realToCanvasMat
   drawText({
     ctx,
     text: text.text,
@@ -35,6 +27,8 @@ export function drawPcbFabricationNoteText(
     fontSize,
     color,
     realToCanvasMat,
-    anchorAlignment: text.anchor_alignment,
+    anchorAlignment: text.anchor_alignment ?? "center",
+    rotation: text.ccw_rotation ?? 0,
+    mirrorX: text.layer === "bottom",
   })
 }
