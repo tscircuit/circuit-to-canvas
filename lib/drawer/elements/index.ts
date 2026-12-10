@@ -128,3 +128,8 @@ export {
   drawPcbCourtyardCircle,
   type DrawPcbCourtyardCircleParams,
 } from "./pcb-courtyard-circle"
+
+export {
+  drawPcbStiffener,
+  type DrawPcbStiffenerParams,
+} from "./pcb-stiffener"
