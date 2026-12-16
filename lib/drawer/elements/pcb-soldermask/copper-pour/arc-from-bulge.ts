@@ -24,7 +24,7 @@ function computeArcFromBulge(
   const midY = (startY + endY) / 2
   const perpX = -chordY / chordLength
   const perpY = chordX / chordLength
-  const sign = bulge > 0 ? -1 : 1
+  const sign = bulge > 0 ? 1 : -1
 
   return {
     centerX: midX + sign * perpX * distToCenter,
@@ -90,7 +90,7 @@ export function drawArcFromBulge(
     realToCanvasMat.a * realToCanvasMat.d -
     realToCanvasMat.b * realToCanvasMat.c
   const isFlipped = det < 0
-  const counterclockwise = bulge > 0 ? !isFlipped : isFlipped
+  const counterclockwise = bulge > 0 ? isFlipped : !isFlipped
 
   ctx.arc(
     canvasCenterX,
