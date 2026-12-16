@@ -36,9 +36,7 @@ interface TraceDrillCutoutPill {
 }
 
 type TraceDrillCutout =
-  | TraceDrillCutoutCircle
-  | TraceDrillCutoutOval
-  | TraceDrillCutoutPill
+  TraceDrillCutoutCircle | TraceDrillCutoutOval | TraceDrillCutoutPill
 
 export function cutTraceDestinationsAtDrills(params: {
   ctx: CanvasContext
