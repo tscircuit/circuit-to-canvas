@@ -51,8 +51,10 @@ export function drawPcbSoldermask(params: DrawPcbSoldermaskParams): void {
   const boards = elements.filter(
     (el): el is PcbBoard => el.type === "pcb_board",
   )
-  const panel = elements.find((el): el is PcbPanel => el.type === "pcb_panel")
-  if (boards.length === 0 && !panel) {
+  const panels = elements.filter(
+    (el): el is PcbPanel => el.type === "pcb_panel",
+  )
+  if (boards.length === 0 && panels.length === 0) {
     elements = elements.filter((element) => element.type === "pcb_via")
   }
 
@@ -69,8 +71,8 @@ export function drawPcbSoldermask(params: DrawPcbSoldermaskParams): void {
   const soldermaskCtx =
     createDrawingLayerContext(ctx, ctx.canvas.width, ctx.canvas.height) ?? ctx
 
-  // Step 1: Draw base soldermask surfaces (panel and boards).
-  if (panel) {
+  // Step 1: Draw base soldermask surfaces (panels and boards).
+  for (const panel of panels) {
     drawPanelSoldermask({
       ctx: soldermaskCtx,
       panel,
@@ -80,7 +82,7 @@ export function drawPcbSoldermask(params: DrawPcbSoldermaskParams): void {
   }
 
   // Keep panel soldermask only on panel rails when boards are present.
-  if (panel && boards.length > 0) {
+  if (panels.length > 0 && boards.length > 0) {
     soldermaskCtx.save()
     soldermaskCtx.globalCompositeOperation = "destination-out"
     for (const board of boards) {

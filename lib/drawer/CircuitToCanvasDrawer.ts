@@ -240,13 +240,15 @@ export class CircuitToCanvasDrawer {
     ]
     const layer = getCopperLayer(options.layers)
 
-    // Find the board or panel element
-    const board = elements.find((el) => el.type === "pcb_board") as
-      | PcbBoard
-      | undefined
-    const panel = elements.find((el) => el.type === "pcb_panel") as
-      | PcbPanel
-      | undefined
+    // Find all board and panel elements
+    const boards = elements.filter(
+      (el): el is PcbBoard =>
+        el.type === "pcb_board" && shouldDrawElement(el, options),
+    )
+    const panels = elements.filter(
+      (el): el is PcbPanel =>
+        el.type === "pcb_panel" && shouldDrawElement(el, options),
+    )
 
     // Drawing order:
     // 1. Panel outline (outer boundary)
@@ -261,8 +263,8 @@ export class CircuitToCanvasDrawer {
     // 10. Cutouts (punch through everything)
     // 11. Other annotations
 
-    // Step 1: Draw panel outline (outer boundary)
-    if (panel) {
+    // Step 1: Draw panel outlines (outer boundaries)
+    for (const panel of panels) {
       drawPcbPanelElement({
         ctx: this.ctx,
         panel,
@@ -337,8 +339,8 @@ export class CircuitToCanvasDrawer {
         shouldDrawElement(el, options) && el.type === "pcb_trace",
     )
 
-    // Step 2: Draw board outline/material (inner board)
-    if (board) {
+    // Step 2: Draw board outlines/material (inner boards)
+    for (const board of boards) {
       drawPcbBoard({
         ctx: this.ctx,
         board,
