@@ -386,18 +386,20 @@ export function offsetPolygonPoints(
     const distance = Math.sqrt(vectorX * vectorX + vectorY * vectorY)
 
     if (distance > 0) {
-      // Normalize vector and offset
+      // Normalize vector and offset, clamping inward contraction at the centroid
+      // so vertices cannot invert past the center into an inside-out polygon.
+      const effectiveOffset = offset < 0 ? Math.max(offset, -distance) : offset
       const normalizedX = vectorX / distance
       const normalizedY = vectorY / distance
 
       result.push({
-        x: point.x + normalizedX * offset,
-        y: point.y + normalizedY * offset,
+        x: point.x + normalizedX * effectiveOffset,
+        y: point.y + normalizedY * effectiveOffset,
       })
     } else {
-      // Point is at center, offset in arbitrary direction
+      // Point is already at the centroid: keep it centered on inward offsets.
       result.push({
-        x: point.x + offset,
+        x: offset < 0 ? point.x : point.x + offset,
         y: point.y,
       })
     }
@@ -420,7 +422,7 @@ export function drawSoldermaskRingForPolygon(
 ): void {
   if (points.length < 3 || margin >= 0) return
 
-  const scaledMargin = Math.abs(margin) * Math.abs(realToCanvasMat.a)
+  ctx.save()
 
   // For negative margins, outer is pad boundary, inner is contracted by margin
   // Use source-atop so the ring only appears on the pad
@@ -457,9 +459,16 @@ export function drawSoldermaskRingForPolygon(
     ctx.globalCompositeOperation = prevCompositeOp || "source-over"
   }
 
-  // Restore pad color in inner polygon (contracted by margin)
+  // Restore pad color in inner polygon (contracted by margin), unless the
+  // margin collapses the polygon completely into a single point/zero area.
   const innerPoints = offsetPolygonPoints(points, margin)
-  if (innerPoints.length >= 3) {
+  let doubleArea = 0
+  for (let i = 0; i < innerPoints.length; i++) {
+    const a = innerPoints[i]!
+    const b = innerPoints[(i + 1) % innerPoints.length]!
+    doubleArea += a.x * b.y - b.x * a.y
+  }
+  if (innerPoints.length >= 3 && Math.abs(doubleArea) > 1e-12) {
     ctx.beginPath()
     const innerCanvasPoints = innerPoints.map((p) =>
       applyToPoint(realToCanvasMat, [p.x, p.y]),

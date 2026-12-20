@@ -19,14 +19,22 @@ export function collectTraceSegments(
 
     const layer: LayerRef | null = routePoint.layer ?? currentLayer
 
-    if (!layer) continue
-
     const x = routePoint.x
     const y = routePoint.y
-    if (typeof x !== "number" || typeof y !== "number") continue
-
-    if (typeof routePoint.width !== "number") continue
-    const width = routePoint.width
+    if (
+      !layer ||
+      typeof x !== "number" ||
+      typeof y !== "number" ||
+      !Number.isFinite(x) ||
+      !Number.isFinite(y) ||
+      typeof routePoint.width !== "number" ||
+      !Number.isFinite(routePoint.width)
+    ) {
+      if (current.length >= 2) segments.push(current)
+      current = []
+      currentLayer = null
+      continue
+    }
 
     if (currentLayer && layer !== currentLayer) {
       if (current.length >= 2) segments.push(current)

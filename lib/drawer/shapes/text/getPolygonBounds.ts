@@ -13,6 +13,7 @@ export function getPolygonBounds(polygons: Point[][]): {
 
   for (const polygon of polygons) {
     for (const point of polygon) {
+      if (!Number.isFinite(point.x) || !Number.isFinite(point.y)) continue
       minX = Math.min(minX, point.x)
       minY = Math.min(minY, point.y)
       maxX = Math.max(maxX, point.x)

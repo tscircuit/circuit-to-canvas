@@ -30,6 +30,14 @@ export function drawOval(params: DrawOvalParams): void {
   const [cx, cy] = applyToPoint(realToCanvasMat, [center.x, center.y])
   const scaledRadiusX = radius_x * Math.abs(realToCanvasMat.a)
   const scaledRadiusY = radius_y * Math.abs(realToCanvasMat.a)
+  if (
+    !Number.isFinite(scaledRadiusX) ||
+    !Number.isFinite(scaledRadiusY) ||
+    scaledRadiusX < 0 ||
+    scaledRadiusY < 0
+  ) {
+    return
+  }
   const scaledStrokeWidth = strokeWidth * Math.abs(realToCanvasMat.a)
 
   ctx.save()

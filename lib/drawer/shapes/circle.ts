@@ -27,10 +27,12 @@ export function drawCircle(params: DrawCircleParams): void {
 
   const [cx, cy] = applyToPoint(realToCanvasMat, [center.x, center.y])
   const scaledRadius = radius * Math.abs(realToCanvasMat.a)
+  if (!Number.isFinite(scaledRadius) || scaledRadius < 0) return
   const scaledStrokeWidth = strokeWidth
     ? strokeWidth * Math.abs(realToCanvasMat.a)
     : undefined
 
+  ctx.save()
   ctx.beginPath()
   ctx.arc(cx, cy, scaledRadius, 0, Math.PI * 2)
 
@@ -50,4 +52,6 @@ export function drawCircle(params: DrawCircleParams): void {
     ctx.lineWidth = scaledStrokeWidth
     ctx.stroke()
   }
+
+  ctx.restore()
 }

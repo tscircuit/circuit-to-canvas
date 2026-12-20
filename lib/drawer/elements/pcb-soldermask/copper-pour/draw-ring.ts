@@ -42,7 +42,7 @@ export function drawRing(
     if (!currentVertex || !nextVertex) continue
 
     const bulge = currentVertex.bulge ?? 0
-    if (Math.abs(bulge) < 1e-10) {
+    if (!Number.isFinite(bulge) || Math.abs(bulge) < 1e-10) {
       const [nextX, nextY] = applyToPoint(realToCanvasMat, [
         nextVertex.x,
         nextVertex.y,
